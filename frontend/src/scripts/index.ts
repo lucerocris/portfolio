@@ -1,7 +1,8 @@
 /**
  * Behaviour for the one-pager home page (pages/index.astro).
  *
- * - Hash routes swap views in place: #index, #about, #contact, #work/<slug>.
+ * - Hash routes swap views in place: #index, #design, #design/<app>, #about,
+ *   #contact, #work/<slug>. The Design deck lives in design.ts.
  * - Hovering or focusing a project dims the others, moves the marker, and
  *   shows a preview card that tilts with cursor speed.
  * - Opening a project grows the preview image into the case figure with the
@@ -10,12 +11,16 @@
  * - Esc closes a case, ←/→ step between cases, ↑/↓ move through the index.
  */
 
+import { initDesign } from './design'
+
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const touch = matchMedia('(hover: none)')
 
 const body = document.body
 const views = new Map<string, HTMLElement>()
 document.querySelectorAll<HTMLElement>('.view[data-view]').forEach((v) => views.set(v.dataset.view!, v))
+
+const deck = initDesign(views.get('design'), reduce)
 
 const indexView = views.get('index')!
 const links = [...indexView.querySelectorAll<HTMLAnchorElement>('.idx-link')]
@@ -37,12 +42,14 @@ let returnTimer = 0
 
 const routeFromHash = () => {
   const name = decodeURIComponent(location.hash.slice(1))
+  if (name.startsWith('design/') && views.has('design')) return 'design'
   return views.has(name) ? name : 'index'
 }
 
 const setNav = (name: string) => {
   const section = name.startsWith('work/') ? 'index' : name
   body.dataset.view = name.split('/')[0]
+  if (name === 'design') deck?.shown()
   navLinks.forEach((a) => {
     if (a.dataset.nav === section) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
@@ -146,7 +153,11 @@ if (initial !== 'index') {
 }
 setNav(current)
 
-addEventListener('hashchange', () => show(routeFromHash()))
+addEventListener('hashchange', () => {
+  const name = routeFromHash()
+  if (name === current && name === 'design') deck?.route()
+  else show(name)
+})
 // After the load sequence, later reveals use short, undelayed fades.
 setTimeout(() => document.documentElement.classList.add('loaded'), 1600)
 
@@ -339,6 +350,8 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeMenu(true)
     return
   }
+
+  if (current === 'design' && deck?.key(e)) return
 
   if (current.startsWith('work/')) {
     const view = views.get(current)!

@@ -2,7 +2,7 @@
 /**
  * The home page: a one-screen index of selected work, with About, Contact and
  * a case panel per project swapping in place (hash routes: #about, #contact,
- * #work/<slug>). Design: Figma "Portfolio — One-pager directions", page
+ * #work/<slug>, #design and #design/<app>). Design: Figma "Portfolio — One-pager directions", page
  * "B — Index (final)".
  *
  * Without JS it is one long page with the same sections stacked, and every
@@ -13,10 +13,11 @@ import Mark from "../components/Mark.astro";
 import "@fontsource-variable/archivo";
 import "@fontsource-variable/jetbrains-mono";
 import "../styles/index.css";
+import "../styles/design.css";
 import archivoLatin from "@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url";
 import monoLatin from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import {contactMethods, site} from "../lib/site";
-import {experience, work} from "../lib/work";
+import {design, experience, work} from "../lib/work";
 
 export const prerender = true;
 
@@ -49,6 +50,7 @@ const external = (href: string) => /^https?:/.test(href);
 
 const sections = [
     {id: "index", label: "Index"},
+    {id: "design", label: "Design"},
     {id: "experience", label: "Experience"},
     {id: "about", label: "About"},
     {id: "contact", label: "Contact"},
@@ -154,6 +156,85 @@ const sections = [
         </div>
     </section>
 
+    <!-- Design: pick an app, flick through its screens like a deck of cards.
+         Behaviour in scripts/index.ts (Design deck). Without JS each app's
+         screens sit in a row you can scroll sideways. -->
+    <section class="view view-design" id="design" data-view="design" aria-labelledby="design-title">
+        <div class="ds-side">
+            <h2 class="sr-only" id="design-title">App designs</h2>
+            <p class="ds-label mono">(Design)</p>
+            <p class="ds-intro mono muted">Four apps I designed.<br>Drag the screens.</p>
+            <div class="ds-list">
+                <span class="ds-marker" aria-hidden="true"></span>
+                <ul class="ds-apps" aria-label="Apps">
+                    {design.map((a, i) => (
+                            <li style={`--i:${i}`}>
+                                <a class="ds-app" href={`#design/${a.slug}`} data-app={a.slug}
+                                   aria-current={i === 0 ? "true" : undefined}>
+                                    <span class="ds-name">{a.name}</span>
+                                    <span class="ds-num mono" aria-hidden="true">{pad(i + 1)}</span>
+                                    <span class="ds-status mono">{a.status}</span>
+                                </a>
+                            </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+
+        <div class="ds-stage">
+            {design.map((a, i) => (
+                    <div class={`ds-app-block${i === 0 ? " is-on" : ""}`} data-app={a.slug}>
+                        <div class="ds-head" aria-hidden="true">
+                            <p class="ds-big">{a.name}</p>
+                            <p class="ds-big-status mono muted">{a.status}</p>
+                        </div>
+                        <ul class="ds-deck" style={`--ratio:${a.ratio}`} aria-label={`${a.name} screens`}
+                            aria-roledescription="deck">
+                            {a.screens.map((s, j) => (
+                                    <li class="ds-card" data-i={j} data-title={s.title} data-note={s.note}>
+                                        <img src={s.src} alt={s.alt} width="600"
+                                             height={a.ratio.split(" / ")[1]} loading="lazy" decoding="async"
+                                             draggable="false">
+                                    </li>
+                            ))}
+                        </ul>
+                    </div>
+            ))}
+            <div class="ds-ticks" aria-hidden="true"></div>
+            <p class="ds-hint mono muted" aria-hidden="true">Drag or ← →&nbsp;&nbsp;·&nbsp;&nbsp;1–4 switch app</p>
+        </div>
+
+        <div class="ds-info">
+            <p class="sr-only ds-live" aria-live="polite"></p>
+            {design.map((a, i) => (
+                    <div class={`ds-meta${i === 0 ? " is-on" : ""}`} data-app={a.slug}>
+                        <div class="ds-row mono">
+                            <p class="ds-count"><span class="ds-at">01</span> / {String(a.screens.length).padStart(2, "0")}</p>
+                            <span class="ds-steps">
+                                <button type="button" data-step="-1">← Prev</button>
+                                <button type="button" data-step="1">Next →</button>
+                            </span>
+                        </div>
+                        <p class="ds-title">{a.screens[0].title}</p>
+                        <p class="ds-note">{a.screens[0].note}</p>
+                        <dl class="ds-facts">
+                            <div><dt class="mono muted">Platform</dt><dd>{a.platform}</dd></div>
+                            <div><dt class="mono muted">Role</dt><dd>{a.role}</dd></div>
+                            <div><dt class="mono muted">Status</dt><dd>{a.status}</dd></div>
+                        </dl>
+                        <div class="ds-links">
+                            {a.figma ? (
+                                    <a class="btn mono" href={a.figma} target="_blank" rel="noopener noreferrer">See the full design in Figma ↗</a>
+                            ) : (
+                                    <p class="mono muted">{a.privateNote}</p>
+                            )}
+                            {a.caseHref && <a class="ds-case mono" href={a.caseHref}>Open case →</a>}
+                        </div>
+                    </div>
+            ))}
+        </div>
+    </section>
+
     <!-- About -->
     <section class="view view-about" id="about" data-view="about" aria-labelledby="about-title">
         <p class="view-label mono">(About)</p>
@@ -226,6 +307,7 @@ const sections = [
         const next = work[(i + 1) % work.length];
         const pi = (i - 1 + work.length) % work.length;
         const ni = (i + 1) % work.length;
+        const d = design.find((a) => a.slug === p.slug);
         return (
                 <section class="view view-case" id={`work/${p.slug}`} data-view={`work/${p.slug}`}
                          aria-labelledby={`case-${p.slug}`}>
@@ -246,6 +328,12 @@ const sections = [
                                                rel={external(l.href) ? "noopener noreferrer" : undefined}>{l.text ?? `Visit ${l.label} ↗`}</a>
                                     ))}
                                 </div>
+                        )}
+                        {d && (
+                                <p class="case-design mono">
+                                    <a href={`#design/${d.slug}`}>All screens in the Design view →</a>
+                                    {d.figma && <a class="case-figma" href={d.figma} target="_blank" rel="noopener noreferrer">See the full design in Figma ↗</a>}
+                                </p>
                         )}
                     </div>
                     {p.desktop && p.screens ? (

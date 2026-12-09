@@ -55,7 +55,7 @@ export const work: Work[] = [
     role: 'Founder, project lead\nMost of the code',
     stack: 'Flutter, Next.js\nSupabase, MapLibre',
     stackShort: 'Flutter · Next.js · Supabase',
-    status: 'Live — App Store',
+    status: 'Live — App Store, Google Play',
     link: { href: 'https://apps.apple.com/ph/app/nook-cafe-finder/id6782604940', label: 'the App Store', text: 'Get it on the App Store ↗' },
     image: { src: '/work/nook.webp', alt: 'Nook web app: café search with filters and house picks', caption: 'nookph.app — home' },
     screens: [
@@ -214,6 +214,107 @@ export const work: Work[] = [
       { src: '/work/wordpress-app-3.webp', alt: 'Silong Architects on a phone: the house at 9 AM with the sun dial' },
     ],
     screensCaption: 'Phones — Tuyok, Hurno, Silong',
+  },
+]
+
+/**
+ * The Design view (#design): app designs shown as a deck of phone screens.
+ * Direction: docs/design-showcase-direction.md, Figma "Portfolio — Design
+ * showcase", page "A — Deck". Screens are 600px-wide WebP exports of the
+ * Showcase page of each app's Figma file, in public/design/.
+ *
+ * Privacy: only Showcase-page frames, each read before use. Bahin's Figma file
+ * is never linked, and its "Today" screen stays out (it shows real amounts).
+ */
+export type DesignScreen = { src: string; title: string; note: string; alt: string }
+
+export type DesignApp = {
+  slug: string
+  name: string
+  /** Shown under the name and in the facts. Keep these exact. */
+  status: string
+  platform: string
+  role: string
+  /** Opens the full design. Only for apps whose file can be public. */
+  figma?: string
+  /** The case panel on the index, when the app has one. */
+  caseHref?: string
+  /** Shown instead of the Figma button when there is no public file. */
+  privateNote?: string
+  /** Width / height of this app's screens. */
+  ratio: string
+  screens: DesignScreen[]
+}
+
+export const design: DesignApp[] = [
+  {
+    slug: 'nook',
+    name: 'Nook',
+    status: 'Live — App Store, Google Play',
+    platform: 'iOS and Android',
+    role: 'Redesign, main developer',
+    figma: 'https://www.figma.com/design/yKirT1JTohWLNxGNFXDTz7?node-id=3004-574',
+    caseHref: '#work/nook',
+    ratio: '600 / 1298',
+    screens: [
+      { src: '/design/nook-1-home.webp', title: 'Home', note: 'Featured cafés first, new ones underneath. One search bar, nothing above it.', alt: 'Nook home: a featured café card, then new cafés, with a search bar on top' },
+      { src: '/design/nook-2-map.webp', title: 'Map', note: 'The list rides on the map as a sheet, so you never lose your place.', alt: 'Nook map: café pins on a map with a list of nearby cafés in a sheet' },
+      { src: '/design/nook-3-cafe.webp', title: 'Café page', note: 'Been and Want to try sit under the name. Directions stays pinned at the bottom.', alt: 'Nook café page: photo, rating, open hours, Been and Want to try buttons, amenities' },
+      { src: '/design/nook-4-rank.webp', title: 'Ranking', note: 'Two cafés at a time. Your answers order your list.', alt: 'Nook ranking: which did you like more, with two café cards side by side' },
+      { src: '/design/nook-5-crawl.webp', title: 'Crawl', note: 'A set route of cafés to walk in one go, stops in order.', alt: 'Nook café crawl: a route of five stops in IT Park with a Start a run button' },
+      { src: '/design/nook-6-complete.webp', title: 'Crawl complete', note: 'Every stop stamped, one screen to share.', alt: 'Nook crawl complete: five stamps, distance and time, and a Share button' },
+    ],
+  },
+  {
+    slug: 'loft',
+    name: 'Loft',
+    status: 'Personal tool — in daily use',
+    platform: 'Android and desktop',
+    role: 'Design and build',
+    figma: 'https://www.figma.com/design/OhYLSLYpRKQGQCuqzaxvbn?node-id=2005-3',
+    caseHref: '#work/loft',
+    ratio: '600 / 1333',
+    screens: [
+      { src: '/design/loft-1-inbox.webp', title: 'Inbox, by project', note: 'Every agent in one list, grouped by project. The ones waiting on me show first.', alt: 'Loft inbox: agents grouped by project, with usage bars per account' },
+      { src: '/design/loft-2-working.webp', title: 'Chat, working', note: 'An agent’s run reads like a chat: tool calls fold up, the answer stays readable.', alt: 'Loft chat: an agent fixing a rounding bug, with folded tool calls' },
+      { src: '/design/loft-3-needs.webp', title: 'Needs you', note: 'When an agent asks a question, the choices come up as buttons.', alt: 'Loft chat: an agent asks whether webhooks should retry 3 or 5 times, with two choices' },
+      { src: '/design/loft-4-voice.webp', title: 'Voice reply', note: 'Hold the mic and talk. Words appear as you speak.', alt: 'Loft voice reply: listening, with the spoken answer appearing in the input' },
+      { src: '/design/loft-5-newtask.webp', title: 'New task', note: 'Pick the project first; the account and folder follow from it.', alt: 'Loft new task: project, account and folder chips, and a prompt box' },
+      { src: '/design/loft-6-terminal.webp', title: 'Terminal', note: 'The live terminal of any agent, with the keys a phone keyboard lacks.', alt: 'Loft terminal: test output with Esc, Ctrl-C, Tab and arrow keys below' },
+    ],
+  },
+  {
+    slug: 'puwesto',
+    name: 'Puwesto',
+    status: 'Beta — not public',
+    platform: 'Phone app (Flutter)',
+    role: 'Design and build',
+    privateNote: 'Beta. Design file not public.',
+    ratio: '600 / 1298',
+    screens: [
+      { src: '/design/puwesto-1-welcome.webp', title: 'Welcome', note: 'Three promises, one button. Works offline, no account.', alt: 'Puwesto welcome: every sale counted, with Start selling and Import from Notes' },
+      { src: '/design/puwesto-2-sell.webp', title: 'Sell', note: 'Tap an item or type an amount. The sale builds at the bottom, then Cash or QR.', alt: 'Puwesto sell: a grid of drinks with prices and a sale total with Cash and QR buttons' },
+      { src: '/design/puwesto-3-keypad.webp', title: 'Keypad', note: 'For anything not on the list: type the amount and go.', alt: 'Puwesto keypad: type an amount, 250 pesos, with a number pad' },
+      { src: '/design/puwesto-4-sales.webp', title: 'Sales', note: 'The day’s sales by the hour, cash and QR apart.', alt: 'Puwesto sales: today’s total and a list of sales grouped by hour' },
+      { src: '/design/puwesto-5-summary.webp', title: 'Event summary', note: 'Close the event and see if the booth paid off, after fees and costs.', alt: 'Puwesto event summary: profit after the booth fee, sales per day and by hour' },
+      { src: '/design/puwesto-6-year.webp', title: 'This year', note: 'Every bazaar of the year, month by month.', alt: 'Puwesto this year: gross sales and a bar per month' },
+    ],
+  },
+  {
+    slug: 'bahin',
+    name: 'Bahin',
+    status: 'Personal app — not published',
+    platform: 'Android',
+    role: 'Design and build',
+    privateNote: 'Personal app. Design file kept private.',
+    ratio: '600 / 1333',
+    screens: [
+      { src: '/design/bahin-3-spend.webp', title: 'Spend', note: 'Log a spend in one sheet: pick the bucket, type the amount, done. It shows what is left for today.', alt: 'Bahin spend sheet: bucket choice, amount, paid from, note and a number pad' },
+      { src: '/design/bahin-5-moves.webp', title: 'Moves to make', note: 'After a pay period closes, the transfers to make in your banking apps, ready to tick.', alt: 'Bahin moves to make: one transfer to tick, and what stays where it is' },
+      { src: '/design/bahin-4-close.webp', title: 'Close the period', note: 'What is left goes on by a rule you set, step one of three.', alt: 'Bahin close the period: leftover amount split between two buckets' },
+      { src: '/design/bahin-6-gym.webp', title: 'Bucket', note: 'A bill with its due date and whether you are on track for it.', alt: 'Bahin gym bucket: a bill due on the 30th with an on-track note' },
+      { src: '/design/bahin-1-welcome.webp', title: 'Welcome', note: 'Split every payday into shares, savings first. Everything stays on the phone.', alt: 'Bahin welcome screen with the app icon and a Set up my system button' },
+    ],
   },
 ]
 

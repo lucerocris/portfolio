@@ -1,0 +1,214 @@
+/* ---------- Design view (#design): app screens as a deck of cards ----------
+ * Direction: docs/design-showcase-direction.md (Figma page "A — Deck").
+ * Desktop: app list (c1–c3), deck (c4–c9), screen info (c10–c12).
+ * Phones: tabs on top, the deck in the middle, the screen note below.
+ * Behaviour: scripts/design.ts. */
+
+.view-design { align-content: stretch; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+
+/* Left: label, intro, app list. */
+.ds-side { grid-column: 1 / 4; padding-top: 14px; display: flex; flex-direction: column; }
+.ds-intro { margin-top: 20px; }
+.ds-list { position: relative; margin-top: clamp(28px, 6svh, 56px); }
+.ds-apps li + li { margin-top: clamp(10px, 2.4svh, 22px); }
+.ds-app {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 10px;
+    width: fit-content;
+    color: var(--muted);
+    transition: color 0.3s;
+}
+.ds-name {
+    font-size: clamp(32px, min(3.1vw, 4.9svh), 44px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+.ds-num { align-self: start; font-size: 11px; line-height: 14px; }
+.ds-status { grid-column: 1 / -1; margin-top: 6px; color: var(--muted); }
+.ds-app:hover, .ds-app[aria-current] { color: var(--ink); }
+.ds-marker {
+    position: absolute;
+    left: -22px;
+    top: 0;
+    width: 8px;
+    height: 8px;
+    background: var(--signal);
+    translate: 0 var(--my, 14px);
+    transition: translate 0.45s var(--ease);
+}
+
+/* Middle: the deck. */
+.ds-stage { grid-column: 4 / 10; position: relative; min-height: 0; }
+.ds-app-block {
+    position: absolute;
+    inset: 0 0 60px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.ds-app-block.is-on, .ds-app-block.is-leaving { display: flex; }
+.ds-app-block.is-leaving { z-index: 1; pointer-events: none; }
+/* Until the view is first opened nothing in it loads. */
+html.js .view-design:not(.ds-seen) .ds-app-block { display: none; }
+.ds-head { display: none; }
+
+.ds-deck {
+    --ch: clamp(380px, calc(100svh - 280px), 620px);
+    position: relative;
+    height: var(--ch);
+    aspect-ratio: var(--ratio);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.ds-card {
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--ch) * 0.045);
+    border: 1px solid var(--rule);
+    background: var(--card);
+    overflow: hidden;
+    transform-origin: 50% 80%;
+    transition:
+        transform var(--dur, 0.45s) var(--ease) var(--delay, 0ms),
+        opacity 0.3s ease var(--delay, 0ms);
+}
+.ds-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+/* Slots: the top card, three loose cards behind it, the rest hidden. */
+.ds-card[data-depth="0"] { transform: none; cursor: grab; }
+.ds-card[data-depth="1"] { transform: translate(-14px, 10px) rotate(-6deg) scale(0.96); }
+.ds-card[data-depth="2"] { transform: translate(18px, 16px) rotate(5deg) scale(0.96); }
+.ds-card[data-depth="3"] { transform: translate(-8px, 22px) rotate(-3deg) scale(0.96); }
+.ds-card[data-depth="4"] { transform: translate(-8px, 22px) rotate(-3deg) scale(0.96); opacity: 0; }
+.ds-card:not([data-depth="0"]) { pointer-events: none; }
+.ds-deck.is-dragging .ds-card[data-depth="0"] { cursor: grabbing; }
+
+/* App switch: the old deck wipes up, the new one is dealt in from below. */
+.ds-app-block.is-leaving .ds-card {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.45s var(--wipe) calc(var(--d, 0) * 50ms);
+}
+.ds-app-block.is-leaving .ds-head { visibility: hidden; }
+.ds-app-block.is-dealing .ds-card { animation: ds-deal 0.7s var(--ease) both; animation-delay: calc(var(--d, 0) * 60ms); }
+@keyframes ds-deal { from { translate: 0 40px; opacity: 0; } }
+
+.ds-ticks {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 30px;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+.ds-ticks span { width: 16px; height: 1.5px; background: var(--rule); transition: background-color 0.3s; }
+.ds-ticks span.is-on { background: var(--signal); }
+.ds-hint { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; }
+
+/* Right: counter, screen name and note, facts, links. */
+.ds-info { grid-column: 10 / 13; padding-top: 14px; }
+.ds-meta { display: none; }
+.ds-meta.is-on { display: block; }
+.ds-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.ds-steps { display: flex; gap: 14px; }
+.ds-steps button {
+    font: inherit;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.25s;
+}
+.ds-steps button:hover { color: var(--signal); }
+.ds-title { margin-top: clamp(20px, 4svh, 40px); font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -0.01em; }
+.ds-note { margin-top: 8px; font-size: 15px; line-height: 22px; opacity: 0.8; max-width: 300px; min-height: 66px; }
+.ds-meta.is-turning .ds-title, .ds-meta.is-turning .ds-note { animation: fade-up 0.45s var(--ease) both; }
+.ds-meta.is-turning .ds-note { animation-delay: 0.04s; }
+.ds-facts { margin-top: clamp(20px, 4svh, 40px); padding-top: 18px; border-top: 1px solid var(--rule); display: grid; gap: 12px; }
+.ds-facts dd { font-size: 14px; line-height: 20px; margin-top: 2px; }
+.ds-links { margin-top: clamp(24px, 5svh, 48px); display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.ds-case { transition: color 0.25s; }
+.ds-case:hover { color: var(--signal); }
+
+/* Case panels (Nook, Loft): links into the Design view and to Figma. */
+.case-design { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 14px; }
+.case-design a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; transition: color 0.25s; }
+.case-design a:hover { color: var(--signal); }
+
+/* Entry: the list fades in, the first deck is dealt. */
+html.js .view-design.is-active .ds-side, html.js .view-design.is-active .ds-info { animation: fade 0.5s ease 0.1s both; }
+
+/* No JS: each app's screens in a row that scrolls sideways. */
+html:not(.js) .ds-app-block { position: static; display: block; margin-bottom: 40px; }
+html:not(.js) .ds-head { display: block; margin-bottom: 12px; }
+html:not(.js) .ds-deck { display: flex; gap: 12px; overflow-x: auto; height: auto; aspect-ratio: auto; }
+html:not(.js) .ds-card { position: static; flex: none; width: 220px; transform: none; opacity: 1; }
+html:not(.js) .ds-ticks, html:not(.js) .ds-hint, html:not(.js) .ds-marker, html:not(.js) .ds-steps { display: none; }
+
+@media (max-width: 1100px) and (min-width: 768px) {
+    .ds-side { grid-column: 1 / 4; }
+    .ds-stage { grid-column: 4 / 9; }
+    .ds-info { grid-column: 9 / 13; }
+    .ds-deck { --ch: clamp(340px, calc(100svh - 300px), 560px); }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 767px) {
+    html.js body[data-view="design"] .op-foot { display: none; }
+    .view-design { display: flex; flex-direction: column; }
+    html.js .view-design { padding-top: 14px; padding-bottom: 20px; }
+
+    .ds-side { padding-top: 0; }
+    .ds-intro { display: none; }
+    .ds-list { margin-top: 14px; border-bottom: 1px solid var(--rule); }
+    .ds-apps { display: flex; gap: 22px; }
+    .ds-apps li + li { margin-top: 0; }
+    .ds-app { display: block; padding: 6px 0 10px; }
+    .ds-name { font-size: 15px; font-weight: 500; letter-spacing: 0; }
+    .ds-num, .ds-status { display: none; }
+    /* The marker becomes an underline under the open tab. */
+    .ds-marker {
+        left: 0;
+        top: auto;
+        bottom: -1px;
+        width: var(--mw, 40px);
+        height: 2px;
+        background: var(--ink);
+        translate: var(--mx, 0px) 0;
+        transition: translate 0.45s var(--ease), width 0.45s var(--ease);
+    }
+
+    .ds-stage { flex: 1; min-height: 0; margin-top: 18px; display: flex; flex-direction: column; }
+    .ds-app-block { inset: 0 0 22px; flex-direction: column; align-items: stretch; justify-content: flex-start; }
+    .ds-head { display: block; overflow: clip; }
+    .ds-big { font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -0.04em; }
+    .ds-big-status { margin-top: 8px; }
+    .ds-app-block.is-dealing .ds-big { animation: rise 0.7s var(--ease) both; }
+    .ds-deck { --ch: clamp(260px, calc(100svh - 440px), 470px); align-self: center; margin: auto 0; }
+    .ds-ticks { bottom: 0; }
+    .ds-hint { display: none; }
+
+    .ds-info { position: static; padding-top: 4px; }
+    .ds-row { position: absolute; top: 14px; right: var(--m); gap: 16px; }
+    .ds-steps button { padding: 0 2px; }
+    .ds-title { margin-top: 0; font-size: 18px; line-height: 24px; }
+    .ds-note { margin-top: 4px; font-size: 14px; line-height: 20px; min-height: 40px; max-width: none; }
+    .ds-facts { display: none; }
+    .ds-links { margin-top: 14px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+}
+
+@media (max-width: 767px) and (max-height: 700px) {
+    .ds-big { font-size: 34px; }
+    .ds-note { min-height: 0; }
+}
+
+/* Reduced motion: no fly-off or tilt, the cards sit straight and cross-fade. */
+@media (prefers-reduced-motion: reduce) {
+    .ds-card[data-depth] { transform: none !important; }
+    .ds-card:not([data-depth="0"]) { opacity: 0; }
+    .ds-card { transition: opacity 0.15s ease !important; }
+}
